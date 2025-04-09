@@ -1,16 +1,20 @@
 param(
     [Parameter(Position = 0)]
-    [String] $URL,
-    [String] $OutputDir = "d:\temp",
-    [String] $FfmpegHome = "c:\opt\ffmpeg\bin",
-    [String] $YtdlHome = "c:\opt\yt-download"
+    [System.Uri] $URL,
+    [String] $Username = "boris.i.pronin@gmail.com",
+    [String] $Password = "moon2*Drive",
+    [System.IO.FileInfo] $OutputDir = "c:\temp",
+    [System.IO.FileInfo] $FfmpegHome = "c:\opt\ffmpeg\bin",
+    [System.IO.FileInfo] $YtdlHome = "c:\opt\yt-download"
 )
 
+$ErrorActionPreference = "Stop"
+
 if (-not $URL) {
-    $Clip = $(Get-Clipboard) -as [System.URI]
-    if ($Clip.AbsoluteURI -and $Clip.Scheme -match '[http|https]') {
+    $clip = $(Get-Clipboard) -as [System.Uri]
+    if ($clip.AbsoluteURI -and $clip.Scheme -match '[http|https]') {
         if (-not ($URL = Read-Host "URL [$Clip]")) { 
-            $URL = $Clip
+            $URL = $clip
         }            
     }
     else {
@@ -18,13 +22,27 @@ if (-not $URL) {
     }
 }
 
-if ($MaxSize = Read-Host "Max file size [all]") { 
-    $MaxSizeOption = "--max-filesize $MaxSize"
+if ($maxSize = Read-Host "Max file size [all]") { 
+    $maxSizeOption = "--max-filesize $maxSize"
+} else {
+    $maxSizeOption = ""
 }
 
-Invoke-Expression ("$YtdlHome\yt-dlp --format bestaudio[ext=m4a] --add-metadata --write-thumbnail --no-part " + 
-    "$MaxSizeOption --ffmpeg-location $FfmpegHome --output `"$OutputDir\%(title)s.%(ext)s`" $URL")
+Invoke-Expression ("$YtdlHome\yt-dlp " + 
+	"--username $Username " + 
+	"--password $Password " + 
+	"--format bestaudio[ext=m4a] " +
+    "--output `"$OutputDir\%(title)s.%(ext)s`" $URL " + 
+	"--no-part " +
+	"--no-warnings " +
+    # "--cookies-from-browser chrome " +
+    # "--cookies-from-browser firefox " +
+	"--cookies `"$YtdlHome\cookies.txt`"" + 
+	"--ffmpeg-location $FfmpegHome " +
+    "$maxSizeOption " + 
+    "--add-metadata  " +
+	"--write-thumbnail " +
+	"--convert-thumbnails jpg"
+)
 
-if ($LastExitCode -ne 0) {
-    Read-Host 'Press any key'    
-}
+Write-Host "Done" -ForegroundColor Green

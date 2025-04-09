@@ -15,7 +15,8 @@
 
         function updateClipId() {
             var value = document.getElementById("clip_id_editor").value
-            clip_id = value.replace("https://www.youtube.com/watch?v=", "")
+            value = value.replace("https://www.youtube.com/watch?v=", "")
+            clip_id = value.replace("https://youtu.be/", "")
             updateViews()
         }
 
