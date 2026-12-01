@@ -1,12 +1,6 @@
-param(
-    [System.IO.FileInfo] $YtdlHome = "c:\opt\yt-download"
-)
-
 $ErrorActionPreference = "Stop"
+$ytdlp = "c:\opt\yt-download\yt-dlp"
 
-Invoke-Expression ("$YtdlHome\yt-dlp " + 
-    "--cookies-from-browser firefox " +
-	"--cookies cookies.txt"
-)
+& $ytdlp --cookies-from-browser firefox --cookies cookies.txt
 
 Write-Host "Done" -ForegroundColor Green
